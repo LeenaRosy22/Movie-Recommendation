@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Recommendation App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">🎬 MyMovies</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="./popular.html">Popular</a>
+      <a href="./toprated.html">Top Rated</a>
+      <a href="#">Upcoming</a>
+    </nav>
+    <div class="auth-buttons">
+      <button onclick="openLogin()">Login</button>
+      <button onclick="openSignup()">Sign Up</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Discover Your Next Favorite Movie</h1>
+    <p>Search and explore thousands of movies instantly.</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search for a movie...">
+      <button onclick="searchMovie()">Search</button>
+    </div>
+  </section>
+
+  <!-- Movies Section -->
+  <main>
+    <h2>Trending Movies</h2>
+    <div class="movie-grid" id="movieGrid"></div>
+  </main>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('loginModal')">&times;</span>
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('signupModal')">&times;</span>
+      <h2>Sign Up</h2>
+      <input type="text" id="signupUsername" placeholder="Username" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button onclick="signup()">Sign Up</button>
+    </div>
+  </div>
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2025 MyMovies. All Rights Reserved.</p>
+  <p>
+    <a href="./about.html">About</a> | 
+    <a href="./contact.html">Contact</a> | 
+    <a href="./privacy.html">Privacy Policy</a>
+  </p>
+</footer>
+
+  <script>
+    // script.js
+
+const apiKey = ' 4a0fccc8'; // ✅ Replace with your actual API key
+const apiUrl = ` http://www.omdbapi.com/?i=tt3896198&apikey=4a0fccc8${apiKey}`;
+
+const movieGrid = document.getElementById('movieGrid');
+
+fetch(apiUrl)
+  .then(response => response.json())
+  .then(data => {
+    const movies = data.results;
+    movies.forEach(movie => {
+      const movieCard = document.createElement('div');
+      movieCard.classList.add('movie-card');
+
+      movieCard.innerHTML = `
+        <img src=" http://www.omdbapi.com/?i=tt3896198&apikey=4a0fccc8${movie.poster_path}" alt="${movie.title}" />
+        <h3>${movie.title}</h3>
+        <p>⭐ ${movie.vote_average}</p>
+      `;
+
+      movieGrid.appendChild(movieCard);
+    });
+  })
+  .catch(error => {
+    console.error('Error fetching trending movies:', error);
+    movieGrid.innerHTML = '<p>Failed to load movies. Please try again later.</p>';
+  });
+
+  </script>
+</body>
+</html>

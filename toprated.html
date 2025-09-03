@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Rated Movies - MyMovies</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: white;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    main h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 2rem;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .movie-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(5px);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 350px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .movie-card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .movie-card p {
+      opacity: 0.8;
+      margin-bottom: 0.5rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.2rem;
+      color: #f39c12;
+    }
+
+    .error {
+      text-align: center;
+      padding: 2rem;
+      color: #e74c3c;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Rated Section -->
+  <main>
+    <h2>Top Rated Movies</h2>
+    <div class="movie-grid" id="topRatedGrid">
+      <div class="loading">Loading top rated movies...</div>
+    </div>
+  </main>
+
+  <script>
+    const apiKey = '4a0fccc8'; // Replace with your OMDb API key
+    const topRatedGrid = document.getElementById('topRatedGrid');
+
+    const topRatedMovieTitles = [
+      'The Shawshank Redemption', 'The Godfather', 'The Dark Knight',
+      'The Godfather: Part II', '12 Angry Men', 'Schindler\'s List',
+      'The Lord of the Rings: The Return of the King', 'Pulp Fiction',
+      'The Good, the Bad and the Ugly', 'Fight Club'
+    ];
+
+    async function loadTopRatedMovies() {
+      try {
+        topRatedGrid.innerHTML = '<div class="loading">Loading top rated movies...</div>';
+
+        const moviePromises = topRatedMovieTitles.map(async (title) => {
+          const response = await fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${apiKey}`);
+          return response.json();
+        });
+
+        const movies = await Promise.all(moviePromises);
+        const validMovies = movies.filter(movie => movie.Response === 'True');
+
+        if (validMovies.length === 0) {
+          topRatedGrid.innerHTML = '<div class="error">Failed to load movies.</div>';
+          return;
+        }
+
+        topRatedGrid.innerHTML = '';
+        validMovies.forEach(movie => {
+          const movieCard = createMovieCard(movie);
+          topRatedGrid.appendChild(movieCard);
+        });
+
+      } catch (error) {
+        console.error('Error fetching top rated movies:', error);
+        topRatedGrid.innerHTML = '<div class="error">Error loading movies. Please try again.</div>';
+      }
+    }
+
+    function createMovieCard(movie) {
+      const movieCard = document.createElement('div');
+      movieCard.classList.add('movie-card');
+
+      const posterUrl = movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450?text=No+Poster';
+      const rating = movie.imdbRating !== 'N/A' ? movie.imdbRating : 'N/A';
+      const year = movie.Year || 'Unknown';
+      const genre = movie.Genre || 'Unknown';
+
+      movieCard.innerHTML = `
+        <img src="${posterUrl}" alt="${movie.Title}" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
+        <h3>${movie.Title}</h3>
+        <p>⭐ ${rating}</p>
+        <p>📅 ${year}</p>
+        <p>🎭 ${genre}</p>
+      `;
+      return movieCard;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadTopRatedMovies);
+  </script>
+</body>
+</html>

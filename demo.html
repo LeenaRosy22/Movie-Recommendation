@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Recommendation App</title>
+  <style>
+    /* Inline CSS */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #121212; /* ✅ Changed background color */
+      min-height: 100vh;
+      color: white;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #f39c12;
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .auth-buttons button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 5px;
+      background: #f39c12;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .auth-buttons button:hover {
+      background: #e67e22;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 5px 0 0 5px;
+      font-size: 1rem;
+    }
+
+    .search-box button {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 0 5px 5px 0;
+      background: #f39c12;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
+
+    .search-box button:hover {
+      background: #e67e22;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    main h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 2rem;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .movie-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(5px);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 350px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .movie-card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .movie-card p {
+      opacity: 0.8;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background: #2c3e50;
+      margin: 15% auto;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 400px;
+      max-width: 90%;
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      right: 1rem;
+      top: 1rem;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #bdc3c7;
+    }
+
+    .close:hover {
+      color: white;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem; 
+    }
+
+    .modal-content button {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 5px;
+      background: #f39c12;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .modal-content button:hover {
+      background: #e67e22;
+    }
+
+    .footer {
+      background: rgba(0, 0, 0, 0.8);
+      text-align: center;
+      padding: 2rem;
+      margin-top: 4rem;
+    }
+
+    .footer a {
+      color: #f39c12;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.2rem;
+      color: #f39c12;
+    }
+
+    .error {
+      text-align: center;
+      padding: 2rem;
+      color: #e74c3c;
+      font-size: 1.1rem;
+    }
+
+    .search-results {
+      margin-top: 3rem;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      opacity: 0.7;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">🎬 MyMovies</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="./popular.html">Popular</a>
+      <a href="./toprated.html">Top Rated</a>
+      <a href="./upcoming.html">Upcoming</a>
+    </nav>
+    <div class="auth-buttons">
+      <button onclick="openLogin()">Login</button>
+      <button onclick="openSignup()">Sign Up</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Discover Your Next Favorite Movie</h1>
+    <p>Search and explore thousands of movies instantly.</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search for a movie..." onkeypress="handleEnterKey(event)">
+      <button onclick="searchMovie()">Search</button>
+    </div>
+  </section>
+
+  <!-- Movies Section -->
+  <main>
+    <h2>Trending Movies</h2>
+    <div class="movie-grid" id="movieGrid">
+      <div class="loading">Loading trending movies...</div>
+    </div>
+    
+    <!-- Search Results Section -->
+    <div id="searchResultsSection" class="search-results" style="display: none;">
+      <h2>Search Results</h2>
+      <div class="movie-grid" id="searchGrid"></div>
+    </div>
+  </main>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('loginModal')">&times;</span>
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('signupModal')">&times;</span>
+      <h2>Sign Up</h2>
+      <input type="text" id="signupUsername" placeholder="Username" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button onclick="signup()">Sign Up</button>
+    </div>
+  </div>
+
+  <!-- Footer --> 
+  <footer class="footer">
+    <p>© 2025 MyMovies. All Rights Reserved.</p>
+    <p>
+      <a href="./about.html">About</a> |
+      <a href="./contact.html">Contact</a> |
+      <a href="./privacy.html">Privacy Policy</a>
+    </p>
+  </footer>
+
+  <script>
+    const apiKey = '4a0fccc8';
+    const movieGrid = document.getElementById('movieGrid');
+    const searchGrid = document.getElementById('searchGrid');
+    const searchResultsSection = document.getElementById('searchResultsSection');
+
+    const trendingMovieTitles = [
+      'The Avengers', 'Inception', 'The Dark Knight', 'Pulp Fiction',
+      'Forrest Gump', 'The Matrix', 'Goodfellas', 'The Shawshank Redemption'
+    ];
+
+    async function loadTrendingMovies() {
+      try {
+        movieGrid.innerHTML = '<div class="loading">Loading trending movies...</div>';
+        
+        const moviePromises = trendingMovieTitles.map(async (title) => {
+          const response = await fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${apiKey}`);
+          return response.json();
+        });
+
+        const movies = await Promise.all(moviePromises);
+        const validMovies = movies.filter(movie => movie.Response === 'True');
+
+        if (validMovies.length === 0) {
+          movieGrid.innerHTML = '<div class="error">Failed to load movies. Please check your internet connection.</div>';
+          return;
+        }
+
+        movieGrid.innerHTML = '';
+        validMovies.forEach(movie => {
+          const movieCard = createMovieCard(movie);
+          movieGrid.appendChild(movieCard);
+        });
+
+      } catch (error) {
+        console.error('Error fetching trending movies:', error);
+        movieGrid.innerHTML = '<div class="error">Failed to load movies. Please try again later.</div>';
+      }
+    }
+
+    function createMovieCard(movie) {
+      const movieCard = document.createElement('div');
+      movieCard.classList.add('movie-card');
+      
+      const posterUrl = movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450?text=No+Poster';
+      const rating = movie.imdbRating !== 'N/A' ? movie.imdbRating : 'N/A';
+      const year = movie.Year || 'Unknown';
+      const genre = movie.Genre || 'Unknown';
+      
+      movieCard.innerHTML = `
+        <img src="${posterUrl}" alt="${movie.Title}" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
+        <h3>${movie.Title}</h3>
+        <p>⭐ ${rating}</p>
+        <p>📅 ${year}</p>
+        <p>🎭 ${genre}</p>
+      `;
+      
+      return movieCard;
+    }
+
+    async function searchMovie() {
+      const searchTerm = document.getElementById('searchInput').value.trim();
+      if (!searchTerm) {
+        alert('Please enter a movie title to search');
+        return;
+      }
+
+      try {
+        searchGrid.innerHTML = '<div class="loading">Searching for movies...</div>';
+        searchResultsSection.style.display = 'block';
+
+        const response = await fetch(`https://www.omdbapi.com/?s=${encodeURIComponent(searchTerm)}&apikey=${apiKey}`);
+        const data = await response.json();
+
+        if (data.Response === 'False') {
+          searchGrid.innerHTML = '<div class="no-results">No movies found. Try a different search term.</div>';
+          return;
+        }
+
+        searchGrid.innerHTML = '';
+        const detailedMoviePromises = data.Search.slice(0, 8).map(async (movie) => {
+          const detailResponse = await fetch(`https://www.omdbapi.com/?i=${movie.imdbID}&apikey=${apiKey}`);
+          return detailResponse.json();
+        });
+
+        const detailedMovies = await Promise.all(detailedMoviePromises);
+        detailedMovies.forEach(movie => {
+          if (movie.Response === 'True') {
+            const movieCard = createMovieCard(movie);
+            searchGrid.appendChild(movieCard);
+          }
+        });
+
+        if (searchGrid.children.length === 0) {
+          searchGrid.innerHTML = '<div class="no-results">No valid movies found.</div>';
+        }
+
+      } catch (error) {
+        console.error('Error searching movies:', error);
+        searchGrid.innerHTML = '<div class="error">Search failed. Please try again.</div>';
+      }
+    }
+
+    function handleEnterKey(event) {
+      if (event.key === 'Enter') {
+        searchMovie();
+      }
+    }
+
+    function openLogin() {
+      document.getElementById('loginModal').style.display = 'block';
+    }
+
+    function openSignup() {
+      document.getElementById('signupModal').style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    function login() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      if (username && password) {
+        alert(`Welcome back, ${username}!`);
+        closeModal('loginModal');
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+      } else {
+        alert('Please fill in both username and password fields.');
+      }
+    }
+
+    function signup() {
+      const username = document.getElementById('signupUsername').value.trim();
+      const password = document.getElementById('signupPassword').value.trim();
+      if (username && password) {
+        if (password.length < 6) {
+          alert('Password must be at least 6 characters long.');
+          return;
+        }
+        alert(`Account created for ${username}!`);
+        closeModal('signupModal');
+        document.getElementById('signupUsername').value = '';
+        document.getElementById('signupPassword').value = '';
+      } else {
+        alert('Please fill in both username and password fields.');
+      }
+    }
+
+    window.onclick = function(event) {
+      const loginModal = document.getElementById('loginModal');
+      const signupModal = document.getElementById('signupModal');
+      if (event.target === loginModal) {
+        closeModal('loginModal');
+      } else if (event.target === signupModal) {
+        closeModal('signupModal');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTrendingMovies();
+    });
+  </script>
+</body>
+</html>

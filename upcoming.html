@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upcoming Movies</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: white;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.8);
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    main h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 2rem;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .movie-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(5px);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .movie-card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .movie-card p {
+      opacity: 0.8;
+      margin-bottom: 0.5rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      font-size: 1.2rem;
+      color: #f39c12;
+    }
+
+    .error {
+      text-align: center;
+      padding: 2rem;
+      color: #e74c3c;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>🎬 Upcoming Movies</header>
+
+  <!-- Main Section -->
+  <main>
+    <h2>Coming Soon</h2>
+    <div class="movie-grid" id="upcomingGrid">
+      <div class="loading">Loading upcoming movies...</div>
+    </div>
+  </main>
+
+  <script>
+    const apiKey = "4a0fccc8"; // ✅ OMDb API key
+    const upcomingGrid = document.getElementById("upcomingGrid");
+
+    // Example list of upcoming movies (you can update this manually)
+    const upcomingTitles = [
+      "Dune: Part Two",
+      "Deadpool 3",
+      "The Marvels",
+      "Wonka",
+      "Aquaman and the Lost Kingdom",
+      "Oppenheimer",
+      "Barbie"
+    ];
+
+    async function loadUpcomingMovies() {
+      try {
+        upcomingGrid.innerHTML = '<div class="loading">Loading upcoming movies...</div>';
+
+        // Fetch details for each title from OMDb
+        const moviePromises = upcomingTitles.map(async (title) => {
+          const response = await fetch(`https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${apiKey}`);
+          return response.json();
+        });
+
+        const movies = await Promise.all(moviePromises);
+        const validMovies = movies.filter(movie => movie.Response === "True");
+
+        if (validMovies.length === 0) {
+          upcomingGrid.innerHTML = '<div class="error">No upcoming movies found.</div>';
+          return;
+        }
+
+        upcomingGrid.innerHTML = "";
+        validMovies.forEach(movie => {
+          const posterUrl = movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x450?text=No+Image";
+          const releaseDate = movie.Released !== "N/A" ? movie.Released : "Unknown";
+          const rating = movie.imdbRating !== "N/A" ? movie.imdbRating : "N/A";
+
+          const movieCard = document.createElement("div");
+          movieCard.classList.add("movie-card");
+          movieCard.innerHTML = `
+            <img src="${posterUrl}" alt="${movie.Title}">
+            <h3>${movie.Title}</h3>
+            <p>📅 Release: ${releaseDate}</p>
+            <p>⭐ Rating: ${rating}</p>
+          `;
+          upcomingGrid.appendChild(movieCard);
+        });
+
+      } catch (error) {
+        console.error("Error loading upcoming movies:", error);
+        upcomingGrid.innerHTML = '<div class="error">Failed to load upcoming movies.</div>';
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadUpcomingMovies);
+  </script>
+</body>
+</html>

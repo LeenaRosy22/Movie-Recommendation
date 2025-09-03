@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - MyMovies</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    /* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #f9f9fb;
+  color: #222;
+  line-height: 1.8;
+  padding: 20px;
+}
+
+/* About Page Layout */
+.about-page {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 40px 50px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Hero Section */
+.about-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.about-hero h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.about-hero p {
+  font-size: 1.2rem;
+  color: #666;
+  margin-top: 10px;
+}
+
+.highlight {
+  color: #ff4757;
+}
+
+/* Content */
+.about-content h2 {
+  margin-top: 30px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #333;
+  border-left: 4px solid #ff4757;
+  padding-left: 10px;
+}
+
+.about-content p {
+  margin-top: 10px;
+  font-size: 1.1rem;
+  color: #444;
+  text-align: justify;
+}
+
+.about-content ul {
+  margin-top: 15px;
+  padding-left: 20px;
+}
+
+.about-content ul li {
+  margin: 8px 0;
+  font-size: 1.05rem;
+  color: #333;
+  position: relative;
+  padding-left: 28px;
+}
+
+.about-content ul li::before {
+  content: "🎬";
+  position: absolute;
+  left: 0;
+  font-size: 1.1rem;
+  color: #ff4757;
+}
+
+</style>
+<body>
+  <!-- About Section -->
+  <main class="about-page">
+    <section class="about-hero">
+      <h1>About <span class="highlight">MyMovies</span></h1>
+      <p>Your trusted movie recommendation platform 🎥✨</p>
+    </section>
+
+    <section class="about-content">
+      <h2>Who We Are</h2>
+      <p>
+        MyMovies is a free movie recommendation platform that helps you discover trending,
+        popular, top-rated, and upcoming movies. Our goal is to make it easier for movie lovers
+        to explore the world of cinema with just a few clicks.
+      </p>
+
+      <h2>What We Do</h2>
+      <ul>
+        <li>📌 Provide real-time movie information from trusted sources.</li>
+        <li>🎬 Suggest movies based on popularity, ratings, and release dates.</li>
+        <li>🔍 Let you search for any movie instantly.</li>
+        <li>⭐ Keep you updated on trending titles worldwide.</li>
+      </ul>
+
+      <h2>Our Mission</h2>
+      <p>
+        We believe movies are more than entertainment—they’re experiences.
+        At MyMovies, our mission is to help you find your next favorite film
+        and connect you to the stories that inspire, thrill, and move you.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
